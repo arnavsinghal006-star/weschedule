@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Chat • VSchedule</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+	<link rel="stylesheet" href="./assets/chat.css" />
+</head>
+<body class="bg-light">
+	<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+		<div class="container">
+			<a class="navbar-brand fw-semibold" href="./index.html">VSchedule</a>
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample" aria-controls="navbarsExample" aria-expanded="false" aria-label="Toggle navigation">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="collapse navbar-collapse" id="navbarsExample">
+				<ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+					<li class="nav-item"><a class="nav-link" href="#">Help</a></li>
+					<li class="nav-item"><a class="nav-link" href="#">Sign Out</a></li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+
+	<main class="container py-4 d-flex align-items-center justify-content-center min-vh-100-minus-nav">
+		<div id="chatBox" class="chat-card card shadow chat-slide-in" role="region" aria-label="Chat interface">
+			<div class="card-header bg-white border-0 py-3 d-flex align-items-center justify-content-between">
+				<h5 class="mb-0">Assistant Chat</h5>
+				<span class="badge text-bg-primary">Online</span>
+			</div>
+			<div id="messages" class="card-body overflow-auto py-3" style="max-height: 50vh;">
+				<!-- Messages will appear here -->
+			</div>
+			<div class="card-footer bg-white border-0 pt-0">
+				<form id="chatForm" class="d-flex gap-2 align-items-stretch" autocomplete="off">
+					<div class="input-group input-group-lg flex-grow-1 chat-input-group">
+						<input id="chatInput" type="text" class="form-control chat-input" placeholder="Type a message..." aria-label="Chat input" />
+						<button id="sendBtn" class="btn btn-primary chat-send" type="submit" aria-label="Send message">
+							<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-send" viewBox="0 0 16 16">
+								<path d="M15.964.686a.5.5 0 0 1 .07.672l-8 12a.5.5 0 0 1-.87-.042L5.43 9.43.684 8.836a.5.5 0 0 1-.082-.97l14.5-4a.5.5 0 0 1 .862.82L6.25 8.75l2.8 2.8L15.278 1.2a.5.5 0 0 1 .686-.514Z"/>
+							</svg>
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</main>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+	<script>
+		const messagesEl = document.getElementById('messages');
+		const formEl = document.getElementById('chatForm');
+		const inputEl = document.getElementById('chatInput');
+
+		function appendMessage(text, role = 'user') {
+			const wrap = document.createElement('div');
+			wrap.className = `d-flex mb-3 ${role === 'user' ? 'justify-content-end' : 'justify-content-start'}`;
+			const bubble = document.createElement('div');
+			bubble.className = `chat-bubble ${role === 'user' ? 'chat-bubble-user' : 'chat-bubble-assistant'} fade-in`;
+			bubble.textContent = text;
+			wrap.appendChild(bubble);
+			messagesEl.appendChild(wrap);
+			messagesEl.scrollTop = messagesEl.scrollHeight;
+		}
+
+		formEl.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const text = inputEl.value.trim();
+			if (!text) return;
+			appendMessage(text, 'user');
+			inputEl.value = '';
+
+			// Simulate assistant response (replace with your backend call)
+			setTimeout(() => {
+				appendMessage('This is a sample response. Replace with your API.', 'assistant');
+			}, 300);
+		});
+	</script>
+</body>
+</html>
+

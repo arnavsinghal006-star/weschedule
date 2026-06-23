@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Feature</title>
+	<link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+	<header class="container">
+		<a href="./index.html">← Back</a>
+		<h1 id="feature-title">Feature</h1>
+	</header>
+	<main class="container">
+		<div id="alerts"></div>
+		<section>
+			<div class="controls">
+				<button id="refresh">Refresh</button>
+				<button id="add-row" class="secondary">Add Row</button>
+			</div>
+			<div id="table-wrap"></div>
+		</section>
+	</main>
+	<script>
+		const API_BASE = (localStorage.getItem('API_BASE') || '').trim() || 'http://localhost:5000';
+		const params = new URLSearchParams(location.search);
+		const feature = params.get('feature');
+		document.getElementById('feature-title').textContent = feature || 'Unknown feature';
+
+		const alerts = document.getElementById('alerts');
+		function showAlert(message, type='success') {
+			const el = document.createElement('div');
+			el.className = `alert ${type}`;
+			el.textContent = message;
+			alerts.innerHTML = '';
+			alerts.appendChild(el);
+			setTimeout(() => el.remove(), 3000);
+		}
+
+		async function fetchRows() {
+			const res = await fetch(`${API_BASE}/api/${encodeURIComponent(feature)}/rows`);
+			if (!res.ok) throw new Error('Failed to fetch');
+			return res.json();
+		}
+
+		function renderTable(columns, rows) {
+			const wrap = document.getElementById('table-wrap');
+			if (!columns.length) {
+				wrap.innerHTML = '<p>No data yet. Click "Add Row" to create headers from your fields.</p>';
+				return;
+			}
+			const table = document.createElement('table');
+			table.className = 'table';
+			const thead = document.createElement('thead');
+			const trh = document.createElement('tr');
+			for (const c of columns) {
+				const th = document.createElement('th'); th.textContent = c; trh.appendChild(th);
+			}
+			const acth = document.createElement('th'); acth.textContent = 'Actions'; trh.appendChild(acth);
+			thead.appendChild(trh);
+			const tbody = document.createElement('tbody');
+			for (const row of rows) {
+				const tr = document.createElement('tr');
+				for (const c of columns) {
+					const td = document.createElement('td');
+					td.textContent = row[c] || '';
+					tr.appendChild(td);
+				}
+				const tdAct = document.createElement('td');
+				const editBtn = document.createElement('button'); editBtn.textContent = 'Edit';
+				editBtn.onclick = () => openEditDialog(columns, row);
+				const delBtn = document.createElement('button'); delBtn.textContent = 'Delete'; delBtn.className = 'secondary';
+				delBtn.onclick = () => deleteRow(row._row_number);
+				tdAct.appendChild(editBtn); tdAct.appendChild(document.createTextNode(' ')); tdAct.appendChild(delBtn);
+				tr.appendChild(tdAct);
+				tbody.appendChild(tr);
+			}
+			table.appendChild(thead); table.appendChild(tbody);
+			wrap.innerHTML = ''; wrap.appendChild(table);
+		}
+
+		function openEditDialog(columns, row={}) {
+			const isNew = !row._row_number;
+			const form = document.createElement('div');
+			form.innerHTML = '';
+			const grid = document.createElement('div'); grid.className = 'form-grid';
+			const inputs = {};
+			for (const c of columns.length ? columns : ['field1','field2']) {
+				const input = document.createElement('input'); input.placeholder = c; input.value = row[c] || '';
+				inputs[c] = input; grid.appendChild(input);
+			}
+			form.appendChild(grid);
+			const actions = document.createElement('div'); actions.className = 'controls';
+			const saveBtn = document.createElement('button'); saveBtn.textContent = 'Save';
+			saveBtn.onclick = async () => {
+				const payload = {};
+				for (const [k, el] of Object.entries(inputs)) payload[k] = el.value;
+				try {
+					if (isNew) await createRow(payload); else await updateRow(row._row_number, payload);
+					showAlert('Saved');
+					await refresh();
+				} catch (e) { showAlert('Save failed', 'error'); }
+			};
+			const cancelBtn = document.createElement('button'); cancelBtn.textContent = 'Cancel'; cancelBtn.className = 'secondary';
+			cancelBtn.onclick = () => dialog.remove();
+			actions.appendChild(saveBtn); actions.appendChild(cancelBtn);
+			form.appendChild(actions);
+
+			const dialog = document.createElement('div'); dialog.className = 'list';
+			dialog.style.position = 'fixed'; dialog.style.left = '50%'; dialog.style.top = '20%'; dialog.style.transform = 'translateX(-50%)'; dialog.style.zIndex = '100'; dialog.style.background = '#fff'; dialog.style.padding = '1rem'; dialog.style.border = '1px solid #e5e7eb'; dialog.style.borderRadius = '8px'; dialog.appendChild(form);
+			document.body.appendChild(dialog);
+		}
+
+		async function createRow(payload) {
+			const res = await fetch(`${API_BASE}/api/${encodeURIComponent(feature)}/rows`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+			if (!res.ok) throw new Error('Create failed');
+		}
+		async function updateRow(rowNumber, payload) {
+			const res = await fetch(`${API_BASE}/api/${encodeURIComponent(feature)}/rows/${rowNumber}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+			if (!res.ok) throw new Error('Update failed');
+		}
+		async function deleteRow(rowNumber) {
+			if (!confirm('Delete this row?')) return;
+			const res = await fetch(`${API_BASE}/api/${encodeURIComponent(feature)}/rows/${rowNumber}`, { method: 'DELETE' });
+			if (!res.ok) { showAlert('Delete failed', 'error'); return; }
+			showAlert('Deleted');
+			await refresh();
+		}
+
+		async function refresh() {
+			try {
+				const { columns, rows } = await fetchRows();
+				renderTable(columns, rows);
+			} catch (e) {
+				document.getElementById('table-wrap').innerHTML = '<p>Failed to load data.</p>';
+			}
+		}
+
+		document.getElementById('refresh').onclick = refresh;
+		document.getElementById('add-row').onclick = () => openEditDialog([],{})
+		refresh();
+	</script>
+</body>
+</html>
+

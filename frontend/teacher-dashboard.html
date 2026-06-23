@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Teacher Dashboard - VSchedule</title>
+	<link rel="stylesheet" href="./assets/style.css" />
+	<style>
+		/* Assignment form specific styles */
+		.assignment-content-section {
+			margin: 1.5rem 0;
+			padding: 1rem;
+			border: 1px solid #e5e7eb;
+			border-radius: 8px;
+			background: #f9fafb;
+		}
+		
+		.assignment-content-section h4 {
+			margin: 0 0 1rem 0;
+			color: var(--accent);
+		}
+		
+		.content-options {
+			width: 100%;
+		}
+		
+		.option-tabs {
+			display: flex;
+			background: #f3f4f6;
+			border-radius: 6px;
+			padding: 0.25rem;
+			margin-bottom: 1rem;
+		}
+		
+		.tab-btn {
+			flex: 1;
+			background: transparent;
+			border: none;
+			padding: 0.5rem 1rem;
+			border-radius: 4px;
+			color: #6b7280;
+			cursor: pointer;
+			transition: all 0.2s ease;
+		}
+		
+		.tab-btn.active {
+			background: var(--accent);
+			color: white;
+		}
+		
+		.tab-content {
+			display: none;
+		}
+		
+		.tab-content.active {
+			display: block;
+		}
+		
+		.upload-section {
+			padding: 1rem;
+			border: 2px dashed #d1d5db;
+			border-radius: 8px;
+			text-align: center;
+			background: white;
+		}
+		
+		.upload-section label {
+			display: block;
+			margin-bottom: 0.5rem;
+			font-weight: 500;
+		}
+		
+		.file-info {
+			margin-top: 1rem;
+			padding: 0.5rem;
+			background: #ecfeff;
+			border: 1px solid #a5f3fc;
+			border-radius: 6px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		
+		.remove-btn {
+			background: #ef4444;
+			color: white;
+			border: none;
+			padding: 0.25rem 0.5rem;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 0.875rem;
+		}
+		
+		.text-editor-section {
+			padding: 1rem;
+			border: 1px solid #d1d5db;
+			border-radius: 8px;
+			background: white;
+		}
+		
+		.editor-toolbar {
+			display: flex;
+			gap: 0.5rem;
+			margin-bottom: 0.5rem;
+			padding: 0.5rem;
+			background: #f3f4f6;
+			border-radius: 6px;
+		}
+		
+		.editor-toolbar button {
+			background: white;
+			border: 1px solid #d1d5db;
+			padding: 0.25rem 0.5rem;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 0.875rem;
+			transition: background-color 0.2s ease;
+		}
+		
+		.editor-toolbar button:hover {
+			background: #e5e7eb;
+		}
+		
+		.text-editor {
+			min-height: 200px;
+			padding: 1rem;
+			border: 1px solid #d1d5db;
+			border-radius: 6px;
+			background: white;
+			outline: none;
+			font-family: inherit;
+			line-height: 1.5;
+		}
+		
+		.text-editor:empty:before {
+			content: attr(placeholder);
+			color: #9ca3af;
+		}
+		
+		.text-editor:focus {
+			border-color: var(--accent);
+			box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+		}
+		
+		/* Assignment item styles */
+		.assignment-item {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			padding: 1rem;
+			border: 1px solid #e5e7eb;
+			border-radius: 8px;
+			margin-bottom: 0.5rem;
+			background: white;
+		}
+		
+		.assignment-info {
+			flex: 1;
+		}
+		
+		.assignment-actions {
+			display: flex;
+			gap: 0.5rem;
+			margin-left: 1rem;
+		}
+		
+		.btn-edit, .btn-delete {
+			padding: 0.5rem 1rem;
+			border: none;
+			border-radius: 6px;
+			cursor: pointer;
+			font-size: 0.875rem;
+			transition: all 0.2s ease;
+		}
+		
+		.btn-edit {
+			background: var(--accent);
+			color: white;
+		}
+		
+		.btn-edit:hover {
+			background: #1e40af;
+		}
+		
+		.btn-delete {
+			background: #ef4444;
+			color: white;
+		}
+		
+		.btn-delete:hover {
+			background: #dc2626;
+		}
+		
+		/* Edit form styles */
+		.edit-form-overlay {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.5);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			z-index: 1000;
+		}
+		
+		.edit-form-modal {
+			background: white;
+			padding: 2rem;
+			border-radius: 12px;
+			width: 90%;
+			max-width: 600px;
+			max-height: 90vh;
+			overflow-y: auto;
+		}
+		
+		.edit-form-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1.5rem;
+		}
+		
+		.edit-form-header h3 {
+			margin: 0;
+			color: var(--accent);
+		}
+		
+		.close-btn {
+			background: none;
+			border: none;
+			font-size: 1.5rem;
+			cursor: pointer;
+			color: #6b7280;
+		}
+		
+		.close-btn:hover {
+			color: #374151;
+		}
+	</style>
+	</style>
+</head>
+<body>
+	<header class="navbar">
+		<div class="container nav-inner">
+			<div class="brand">VSchedule</div>
+			<nav class="nav-links">
+				<a href="#" id="userInfo">Welcome, Professor</a>
+				<a href="#" onclick="showProfile()">Profile</a>
+				<a href="#" onclick="logout()">Sign Out</a>
+			</nav>
+		</div>
+	</header>
+
+	<div class="app-shell">
+		<aside class="sidebar">
+			<ul class="menu">
+				<li><button class="menu-item active" data-section="classes">Classes</button></li>
+				<li><button class="menu-item" data-section="assignments">Assignments</button></li>
+				<li><button class="menu-item" data-section="submissions">Submissions</button></li>
+				<li><button class="menu-item" data-section="class-updates">Class Updates</button></li>
+			</ul>
+		</aside>
+
+		<main class="content">
+			<div class="container">
+				<section id="classes" class="section visible">
+					<h2>Classes</h2>
+					<p>Manage your assigned classes and weekly schedule.</p>
+					
+					<div class="card">
+						<h3>My Courses</h3>
+						<table class="table">
+							<thead><tr><th>Course Code</th><th>Course Name</th><th>Students</th><th>Schedule</th><th>Room</th><th>Actions</th></tr></thead>
+							<tbody>
+								<tr><td>MATH101</td><td>Introduction to Mathematics</td><td>25</td><td>Mon, Wed 09:00-10:30</td><td>Room A</td><td><button onclick="manageCourse('MATH101')">Manage</button></td></tr>
+								<tr><td>MATH201</td><td>Advanced Calculus</td><td>18</td><td>Tue, Thu 11:00-12:30</td><td>Room B</td><td><button onclick="manageCourse('MATH201')">Manage</button></td></tr>
+								<tr><td>MATH301</td><td>Linear Algebra</td><td>22</td><td>Mon, Wed 14:00-15:30</td><td>Room C</td><td><button onclick="manageCourse('MATH301')">Manage</button></td></tr>
+								<tr><td>MATH401</td><td>Differential Equations</td><td>15</td><td>Tue, Thu 14:00-15:30</td><td>Room D</td><td><button onclick="manageCourse('MATH401')">Manage</button></td></tr>
+							</tbody>
+						</table>
+					</div>
+					
+					<div class="card">
+						<h3>Weekly Schedule</h3>
+						<table class="table">
+							<thead><tr><th>Day</th><th>Time</th><th>Course</th><th>Location</th><th>Students</th></tr></thead>
+							<tbody>
+								<tr><td>Monday</td><td>09:00 - 10:30</td><td>Math 101</td><td>Room A</td><td>25 students</td></tr>
+								<tr><td>Monday</td><td>14:00 - 15:30</td><td>Linear Algebra</td><td>Room C</td><td>22 students</td></tr>
+								<tr><td>Tuesday</td><td>11:00 - 12:30</td><td>Advanced Calculus</td><td>Room B</td><td>18 students</td></tr>
+								<tr><td>Tuesday</td><td>14:00 - 15:30</td><td>Differential Equations</td><td>Room D</td><td>15 students</td></tr>
+								<tr><td>Wednesday</td><td>09:00 - 10:30</td><td>Math 101</td><td>Room A</td><td>25 students</td></tr>
+								<tr><td>Wednesday</td><td>14:00 - 15:30</td><td>Linear Algebra</td><td>Room C</td><td>22 students</td></tr>
+								<tr><td>Thursday</td><td>11:00 - 12:30</td><td>Advanced Calculus</td><td>Room B</td><td>18 students</td></tr>
+								<tr><td>Thursday</td><td>14:00 - 15:30</td><td>Differential Equations</td><td>Room D</td><td>15 students</td></tr>
+								<tr><td>Friday</td><td>10:00 - 12:00</td><td>Office Hours</td><td>Room 201</td><td>Open to all students</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section id="assignments" class="section">
+					<h2>Assignments</h2>
+					<p>Create, manage, and track assignments for your courses.</p>
+					
+					<div class="card">
+						<h3>Current Assignments</h3>
+						<div class="list" id="assignmentsList">
+							<li><strong>Math 101 - Quiz 2</strong> – Due 2025-09-15 <span style="color: #dc2626;">(12 pending)</span> <button onclick="editAssignment('quiz2')" style="margin-left: 10px;">Edit</button></li>
+							<li><strong>Advanced Calculus - Midterm</strong> – Due 2025-09-20 <span style="color: #f59e0b;">(18 pending)</span> <button onclick="editAssignment('midterm')" style="margin-left: 10px;">Edit</button></li>
+							<li><strong>Linear Algebra - Project</strong> – Due 2025-09-25 <span style="color: #059669;">(All graded)</span> <button onclick="editAssignment('project')" style="margin-left: 10px;">Edit</button></li>
+						</div>
+					</div>
+					
+					<div class="card">
+						<h3>Create New Assignment</h3>
+						<form id="assignmentForm" style="display: none;">
+							<div class="form-grid">
+								<div>
+									<label>Course:</label>
+									<select id="assignmentCourse" required onchange="loadSlots()">
+										<option value="">Select Course</option>
+										<option value="MATH101">Math 101</option>
+										<option value="MATH201">Advanced Calculus</option>
+										<option value="MATH301">Linear Algebra</option>
+										<option value="MATH401">Differential Equations</option>
+									</select>
+								</div>
+								<div>
+									<label>Slot:</label>
+									<select id="assignmentSlot" required>
+										<option value="">Select Course First</option>
+									</select>
+								</div>
+								<div>
+									<label>Assignment Title:</label>
+									<input type="text" id="assignmentTitle" required placeholder="Enter assignment title">
+								</div>
+								<div>
+									<label>Assignment Type:</label>
+									<select id="assignmentType" required>
+										<option value="">Select Type</option>
+										<option value="MCQ">MCQ</option>
+										<option value="Written">Written</option>
+										<option value="Project">Project</option>
+										<option value="Quiz">Quiz</option>
+										<option value="Exam">Exam</option>
+									</select>
+								</div>
+								<div>
+									<label>Due Date:</label>
+									<input type="date" id="assignmentDueDate" required>
+								</div>
+							</div>
+							
+							<div class="assignment-content-section">
+								<h4>Assignment Content</h4>
+								<div class="content-options">
+									<div class="option-tabs">
+										<button type="button" class="tab-btn active" onclick="switchTab('upload')">Upload PDF</button>
+										<button type="button" class="tab-btn" onclick="switchTab('text')">Write Assignment</button>
+									</div>
+									
+									<div id="uploadTab" class="tab-content active">
+										<div class="upload-section">
+											<label>Upload Assignment PDF:</label>
+											<input type="file" id="assignmentFile" accept=".pdf" onchange="handleFileUpload()">
+											<div id="fileInfo" class="file-info" style="display: none;">
+												<span id="fileName"></span>
+												<button type="button" onclick="removeFile()" class="remove-btn">Remove</button>
+											</div>
+										</div>
+									</div>
+									
+									<div id="textTab" class="tab-content">
+										<div class="text-editor-section">
+											<label>Write Assignment Content:</label>
+											<div class="editor-toolbar">
+												<button type="button" onclick="formatText('bold')" title="Bold"><strong>B</strong></button>
+												<button type="button" onclick="formatText('italic')" title="Italic"><em>I</em></button>
+												<button type="button" onclick="formatText('underline')" title="Underline"><u>U</u></button>
+												<button type="button" onclick="addList('ul')" title="Bullet List">•</button>
+												<button type="button" onclick="addList('ol')" title="Numbered List">1.</button>
+											</div>
+											<div id="textEditor" class="text-editor" contenteditable="true" placeholder="Write your assignment content here..."></div>
+										</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="controls">
+								<button type="submit">Create Assignment</button>
+								<button type="button" onclick="cancelAssignment()">Cancel</button>
+							</div>
+						</form>
+						
+						<div class="controls">
+							<button onclick="showAssignmentForm()">Create New Assignment</button>
+							<button onclick="viewAllAssignments()">View All Assignments</button>
+						</div>
+					</div>
+				</section>
+
+				<section id="submissions" class="section">
+					<h2>Submissions</h2>
+					<p>Track and manage student submissions for all assignments.</p>
+					
+					<div class="card">
+						<h3>Submission Overview</h3>
+						<div class="form-grid">
+							<div class="list">
+								<li><strong>Total Submissions:</strong> 45</li>
+								<li><strong>Pending Review:</strong> 12</li>
+								<li><strong>Graded:</strong> 33</li>
+								<li><strong>Late Submissions:</strong> 3</li>
+							</div>
+						</div>
+					</div>
+					
+					<div class="card">
+						<h3>Recent Submissions</h3>
+						<table class="table">
+							<thead><tr><th>Student</th><th>Assignment</th><th>Course</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+							<tbody>
+								<tr><td>Alex Johnson</td><td>Math 101 - Quiz 2</td><td>Math 101</td><td>2025-09-14</td><td><span style="color: #059669;">Submitted</span></td><td><button onclick="viewSubmission('sub1')">View</button></td></tr>
+								<tr><td>Sarah Chen</td><td>Advanced Calculus - Midterm</td><td>Advanced Calculus</td><td>2025-09-19</td><td><span style="color: #f59e0b;">Pending</span></td><td><button onclick="viewSubmission('sub2')">View</button></td></tr>
+								<tr><td>Michael Rodriguez</td><td>Linear Algebra - Project</td><td>Linear Algebra</td><td>2025-09-24</td><td><span style="color: #059669;">Graded</span></td><td><button onclick="viewSubmission('sub3')">View</button></td></tr>
+								<tr><td>Emily Davis</td><td>Math 101 - Quiz 2</td><td>Math 101</td><td>2025-09-16</td><td><span style="color: #dc2626;">Late</span></td><td><button onclick="viewSubmission('sub4')">View</button></td></tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section id="class-updates" class="section">
+					<h2>Class Updates</h2>
+					<p>Send announcements and updates to your students.</p>
+					
+					<div class="card">
+						<h3>Create New Update</h3>
+						<form id="updateForm">
+							<div class="form-grid">
+								<div>
+									<label>Course:</label>
+									<select id="updateCourse" required>
+										<option value="">Select Course</option>
+										<option value="all">All Courses</option>
+										<option value="MATH101">Math 101</option>
+										<option value="MATH201">Advanced Calculus</option>
+										<option value="MATH301">Linear Algebra</option>
+										<option value="MATH401">Differential Equations</option>
+									</select>
+								</div>
+								<div>
+									<label>Title:</label>
+									<input type="text" id="updateTitle" required placeholder="Enter update title">
+								</div>
+								<div>
+									<label>Priority:</label>
+									<select id="updatePriority" required>
+										<option value="normal">Normal</option>
+										<option value="important">Important</option>
+										<option value="urgent">Urgent</option>
+									</select>
+								</div>
+								<div>
+									<label>Message:</label>
+									<textarea id="updateMessage" rows="4" required placeholder="Enter your message"></textarea>
+								</div>
+							</div>
+							<div class="controls">
+								<button type="submit">Send Update</button>
+								<button type="button" onclick="clearUpdateForm()">Clear</button>
+							</div>
+						</form>
+					</div>
+					
+					<div class="card">
+						<h3>Recent Updates</h3>
+						<div class="list" id="updatesList">
+							<li><strong>Math 101 - Office Hours Changed</strong> – Sent 2025-09-10 <span style="color: #059669;">(Sent to 25 students)</span></li>
+							<li><strong>Advanced Calculus - Midterm Date Confirmed</strong> – Sent 2025-09-08 <span style="color: #059669;">(Sent to 18 students)</span></li>
+							<li><strong>Linear Algebra - Project Deadline Extended</strong> – Sent 2025-09-05 <span style="color: #059669;">(Sent to 22 students)</span></li>
+						</div>
+					</div>
+				</section>
+
+				<section id="profile" class="section">
+					<h2>Teacher Profile</h2>
+					<p>Manage your account settings.</p>
+					<div class="card">
+						<h3>Account Information</h3>
+						<div class="form-grid">
+							<div>
+								<label>Username:</label>
+								<input type="text" id="profileUsername" readonly>
+							</div>
+							<div>
+								<label>Last Login:</label>
+								<input type="text" id="lastLoginTime" readonly>
+							</div>
+						</div>
+					</div>
+					
+					<div class="card">
+						<h3>Account Actions</h3>
+						<div class="controls">
+							<button onclick="logout()">Logout</button>
+						</div>
+					</div>
+				</section>
+			</div>
+		</main>
+	</div>
+
+	<footer class="container footer">
+		<p>White & dark blue theme • Vanilla JS</p>
+	</footer>
+
+	<script>
+		// Check authentication on page load
+		document.addEventListener('DOMContentLoaded', function() {
+			const token = localStorage.getItem('vschedule_auth_token');
+			const userType = localStorage.getItem('vschedule_usertype');
+			
+			if (!token || userType !== 'Teacher') {
+				// Not authenticated or wrong user type, redirect to login
+				window.location.href = 'login.html';
+				return;
+			}
+		});
+
+		// Teacher Dashboard functionality
+		class TeacherDashboard {
+			constructor() {
+				this.init();
+			}
+			
+			init() {
+				this.setupEventListeners();
+				this.loadUserInfo();
+				this.updateLoginTime();
+				this.setupFormHandlers();
+				this.loadExistingAssignments();
+				this.loadTeacherUpdates();
+			}
+			
+			setupEventListeners() {
+				// Section routing
+				const buttons = Array.from(document.querySelectorAll('.menu-item'));
+				const sections = Array.from(document.querySelectorAll('.section'));
+				
+				buttons.forEach(btn => {
+					btn.addEventListener('click', () => {
+						buttons.forEach(b => b.classList.remove('active'));
+						btn.classList.add('active');
+						const id = btn.getAttribute('data-section');
+						sections.forEach(sec => sec.classList.toggle('visible', sec.id === id));
+					});
+				});
+			}
+			
+			loadUserInfo() {
+				const username = localStorage.getItem('vschedule_username') || 'Professor';
+				
+				document.getElementById('userInfo').textContent = `Welcome, ${username}`;
+				document.getElementById('profileUsername').value = username;
+			}
+			
+
+			
+			updateLoginTime() {
+				const now = new Date();
+				const timeString = now.toLocaleString();
+				document.getElementById('lastLoginTime').value = timeString;
+				localStorage.setItem('vschedule_lastlogin', timeString);
+			}
+			
+			setupFormHandlers() {
+				// Assignment form submission
+				document.getElementById('assignmentForm').addEventListener('submit', (e) => {
+					e.preventDefault();
+					this.handleAssignmentSubmission();
+				});
+				
+				// Update form submission
+				document.getElementById('updateForm').addEventListener('submit', (e) => {
+					e.preventDefault();
+					this.handleUpdateSubmission();
+				});
+			}
+			
+			handleAssignmentSubmission() {
+				const course = document.getElementById('assignmentCourse').value;
+				const slot = document.getElementById('assignmentSlot').value;
+				const title = document.getElementById('assignmentTitle').value;
+				const type = document.getElementById('assignmentType').value;
+				const dueDate = document.getElementById('assignmentDueDate').value;
+				
+				// Check if either file is uploaded or text is written
+				const fileInput = document.getElementById('assignmentFile');
+				const textEditor = document.getElementById('textEditor');
+				const hasFile = fileInput.files.length > 0;
+				const hasText = textEditor.innerHTML.trim() !== '';
+				
+				if (!course || !slot || !title || !type || !dueDate) {
+					alert('Please fill in all required fields');
+					return;
+				}
+				
+				if (!hasFile && !hasText) {
+					alert('Please either upload a PDF file or write assignment content');
+					return;
+				}
+				
+				// Get slot display text
+				const slotSelect = document.getElementById('assignmentSlot');
+				const slotText = slotSelect.options[slotSelect.selectedIndex].text;
+				
+				// Create new assignment entry
+				const assignmentId = 'assignment_' + Date.now();
+				const assignmentEntry = document.createElement('li');
+				const contentType = hasFile ? 'PDF' : 'Text';
+				assignmentEntry.id = assignmentId;
+				assignmentEntry.innerHTML = `
+					<div class="assignment-item">
+						<div class="assignment-info">
+							<strong>${course} - ${title}</strong> 
+							<br><small>Slot: ${slotText}</small>
+							<br><small>Type: ${type} | Content: ${contentType}</small>
+							<br>Due ${dueDate} <span style="color: #f59e0b;">(New)</span>
+						</div>
+						<div class="assignment-actions">
+							<button onclick="editAssignment('${assignmentId}')" class="btn-edit">Edit</button>
+							<button onclick="deleteAssignment('${assignmentId}')" class="btn-delete">Delete</button>
+						</div>
+					</div>
+				`;
+				
+				document.getElementById('assignmentsList').appendChild(assignmentEntry);
+				
+				// Store assignment in localStorage for demo
+				const assignments = JSON.parse(localStorage.getItem('teacher_assignments') || '[]');
+				const assignmentData = {
+					id: assignmentId,
+					course, slot, slotText, title, type, dueDate,
+					hasFile, hasText,
+					contentType,
+					created: new Date().toISOString()
+				};
+				
+				// Store file info if uploaded
+				if (hasFile) {
+					assignmentData.fileName = fileInput.files[0].name;
+					assignmentData.fileSize = fileInput.files[0].size;
+				}
+				
+				// Store text content if written
+				if (hasText) {
+					assignmentData.textContent = textEditor.innerHTML;
+				}
+				
+				assignments.push(assignmentData);
+				localStorage.setItem('teacher_assignments', JSON.stringify(assignments));
+				
+				// Reset form
+				document.getElementById('assignmentForm').reset();
+				document.getElementById('textEditor').innerHTML = '';
+				document.getElementById('fileInfo').style.display = 'none';
+				document.getElementById('assignmentForm').style.display = 'none';
+				
+				alert('Assignment created successfully!');
+			}
+			
+			handleUpdateSubmission() {
+				const course = document.getElementById('updateCourse').value;
+				const title = document.getElementById('updateTitle').value;
+				const priority = document.getElementById('updatePriority').value;
+				const message = document.getElementById('updateMessage').value;
+				
+				if (!course || !title || !message) {
+					alert('Please fill in all required fields');
+					return;
+				}
+				
+				// Create new update entry
+				const updateEntry = document.createElement('li');
+				const today = new Date().toISOString().split('T')[0];
+				updateEntry.innerHTML = `<strong>${title}</strong> – Sent ${today} <span style="color: #059669;">(Sent to students)</span>`;
+				
+				document.getElementById('updatesList').prepend(updateEntry);
+				
+				// Store update in localStorage for demo
+				const updates = JSON.parse(localStorage.getItem('teacher_updates') || '[]');
+				updates.push({
+					course, title, priority, message,
+					sent: new Date().toISOString()
+				});
+				localStorage.setItem('teacher_updates', JSON.stringify(updates));
+				
+				// Reset form
+				document.getElementById('updateForm').reset();
+				
+				alert('Update sent successfully to students!');
+			}
+			
+			// Load existing assignments
+			loadExistingAssignments() {
+				const assignments = JSON.parse(localStorage.getItem('teacher_assignments') || '[]');
+				const assignmentsList = document.getElementById('assignmentsList');
+				
+				if (assignments.length === 0) {
+					assignmentsList.innerHTML = '<li>No assignments created yet</li>';
+					return;
+				}
+				
+				assignmentsList.innerHTML = '';
+				assignments.forEach(assignment => {
+					const assignmentEntry = document.createElement('li');
+					assignmentEntry.id = assignment.id;
+					const contentType = assignment.contentType || (assignment.hasFile ? 'PDF' : 'Text');
+					assignmentEntry.innerHTML = `
+						<div class="assignment-item">
+							<div class="assignment-info">
+								<strong>${assignment.course} - ${assignment.title}</strong> 
+								<br><small>Slot: ${assignment.slotText}</small>
+								<br><small>Type: ${assignment.type} | Content: ${contentType}</small>
+								<br>Due ${assignment.dueDate}
+							</div>
+							<div class="assignment-actions">
+								<button onclick="editAssignment('${assignment.id}')" class="btn-edit">Edit</button>
+								<button onclick="deleteAssignment('${assignment.id}')" class="btn-delete">Delete</button>
+							</div>
+						</div>
+					`;
+					assignmentsList.appendChild(assignmentEntry);
+				});
+			}
+			
+			// Load teacher updates
+			loadTeacherUpdates() {
+				const updates = JSON.parse(localStorage.getItem('teacher_updates') || '[]');
+				const updatesList = document.getElementById('updatesList');
+				
+				if (updates.length === 0) {
+					updatesList.innerHTML = '<li>No updates available</li>';
+					return;
+				}
+				
+				updatesList.innerHTML = '';
+				updates.forEach(update => {
+					const updateEntry = document.createElement('li');
+					updateEntry.innerHTML = `
+						<strong>${update.course} - ${update.title}</strong>
+						<br><small>Priority: ${update.priority}</small>
+						<br>${update.message}
+					`;
+					updatesList.appendChild(updateEntry);
+				});
+			}
+		}
+		
+		// Initialize teacher dashboard
+		document.addEventListener('DOMContentLoaded', () => {
+			new TeacherDashboard();
+		});
+		
+		// Show profile function
+		function showProfile() {
+			// Hide all sections
+			document.querySelectorAll('.section').forEach(section => {
+				section.classList.remove('visible');
+			});
+			
+			// Show profile section
+			document.getElementById('profile').classList.add('visible');
+			
+			// Update active menu item (none since profile is in navbar)
+			document.querySelectorAll('.menu-item').forEach(item => {
+				item.classList.remove('active');
+			});
+		}
+		
+		// Assignment management functions
+		function showAssignmentForm() {
+			document.getElementById('assignmentForm').style.display = 'block';
+			// Reset form and tabs
+			document.getElementById('assignmentForm').reset();
+			document.getElementById('textEditor').innerHTML = '';
+			document.getElementById('fileInfo').style.display = 'none';
+			switchTab('upload');
+		}
+		
+		function cancelAssignment() {
+			document.getElementById('assignmentForm').style.display = 'none';
+			document.getElementById('assignmentForm').reset();
+			document.getElementById('textEditor').innerHTML = '';
+			document.getElementById('fileInfo').style.display = 'none';
+		}
+		
+		// Load slots based on selected course
+		function loadSlots() {
+			const course = document.getElementById('assignmentCourse').value;
+			const slotSelect = document.getElementById('assignmentSlot');
+			
+			// Clear existing options
+			slotSelect.innerHTML = '<option value="">Select Slot</option>';
+			
+			if (!course) return;
+			
+			// Define slots for each course
+			const slots = {
+				'MATH101': [
+					{ value: 'mon-9-10-30', text: 'Monday 09:00-10:30 (Room A)' },
+					{ value: 'wed-9-10-30', text: 'Wednesday 09:00-10:30 (Room A)' }
+				],
+				'MATH201': [
+					{ value: 'tue-11-12-30', text: 'Tuesday 11:00-12:30 (Room B)' },
+					{ value: 'thu-11-12-30', text: 'Thursday 11:00-12:30 (Room B)' }
+				],
+				'MATH301': [
+					{ value: 'mon-14-15-30', text: 'Monday 14:00-15:30 (Room C)' },
+					{ value: 'wed-14-15-30', text: 'Wednesday 14:00-15:30 (Room C)' }
+				],
+				'MATH401': [
+					{ value: 'tue-14-15-30', text: 'Tuesday 14:00-15:30 (Room D)' },
+					{ value: 'thu-14-15-30', text: 'Thursday 14:00-15:30 (Room D)' }
+				]
+			};
+			
+			if (slots[course]) {
+				slots[course].forEach(slot => {
+					const option = document.createElement('option');
+					option.value = slot.value;
+					option.textContent = slot.text;
+					slotSelect.appendChild(option);
+				});
+			}
+		}
+		
+		// Switch between upload and text tabs
+		function switchTab(tab) {
+			// Update tab buttons
+			document.querySelectorAll('.tab-btn').forEach(btn => {
+				btn.classList.remove('active');
+			});
+			event.target.classList.add('active');
+			
+			// Update tab content
+			document.querySelectorAll('.tab-content').forEach(content => {
+				content.classList.remove('active');
+			});
+			
+			if (tab === 'upload') {
+				document.getElementById('uploadTab').classList.add('active');
+			} else {
+				document.getElementById('textTab').classList.add('active');
+			}
+		}
+		
+		// Handle file upload
+		function handleFileUpload() {
+			const fileInput = document.getElementById('assignmentFile');
+			const fileInfo = document.getElementById('fileInfo');
+			const fileName = document.getElementById('fileName');
+			
+			if (fileInput.files.length > 0) {
+				const file = fileInput.files[0];
+				fileName.textContent = file.name;
+				fileInfo.style.display = 'flex';
+			}
+		}
+		
+		// Remove uploaded file
+		function removeFile() {
+			document.getElementById('assignmentFile').value = '';
+			document.getElementById('fileInfo').style.display = 'none';
+		}
+		
+		// Text editor formatting functions
+		function formatText(format) {
+			document.execCommand(format, false, null);
+		}
+		
+		function addList(type) {
+			document.execCommand('insertUnorderedList', false, null);
+		}
+		
+		// Edit assignment functionality
+		function editAssignment(assignmentId) {
+			const assignments = JSON.parse(localStorage.getItem('teacher_assignments') || '[]');
+			const assignment = assignments.find(a => a.id === assignmentId);
+			
+			if (!assignment) {
+				alert('Assignment not found!');
+				return;
+			}
+			
+			// Create edit form modal
+			const modal = document.createElement('div');
+			modal.className = 'edit-form-overlay';
+			modal.innerHTML = `
+				<div class="edit-form-modal">
+					<div class="edit-form-header">
+						<h3>Edit Assignment</h3>
+						<button class="close-btn" onclick="closeEditModal()">&times;</button>
+					</div>
+					<form id="editAssignmentForm">
+						<div class="form-grid">
+							<div>
+								<label>Course:</label>
+								<input type="text" id="editCourse" value="${assignment.course}" readonly>
+							</div>
+							<div>
+								<label>Slot:</label>
+								<input type="text" id="editSlot" value="${assignment.slotText}" readonly>
+							</div>
+							<div>
+								<label>Assignment Title:</label>
+								<input type="text" id="editTitle" value="${assignment.title}" readonly>
+							</div>
+							<div>
+								<label>Assignment Type:</label>
+								<input type="text" id="editType" value="${assignment.type}" readonly>
+							</div>
+							<div>
+								<label>Due Date:</label>
+								<input type="date" id="editDueDate" value="${assignment.dueDate}" required>
+							</div>
+						</div>
+						
+						<div class="assignment-content-section">
+							<h4>Assignment Content</h4>
+							<div class="content-options">
+								<div class="option-tabs">
+									<button type="button" class="tab-btn active" onclick="switchEditTab('upload')">Upload PDF</button>
+									<button type="button" class="tab-btn" onclick="switchEditTab('text')">Write Assignment</button>
+								</div>
+								
+								<div id="editUploadTab" class="tab-content active">
+									<div class="upload-section">
+										<label>Upload New PDF (Optional):</label>
+										<input type="file" id="editAssignmentFile" accept=".pdf" onchange="handleEditFileUpload()">
+										${assignment.hasFile ? `<div class="file-info"><span>Current: ${assignment.fileName}</span></div>` : ''}
+										<div id="editFileInfo" class="file-info" style="display: none;">
+											<span id="editFileName"></span>
+											<button type="button" onclick="removeEditFile()" class="remove-btn">Remove</button>
+										</div>
+									</div>
+								</div>
+								
+								<div id="editTextTab" class="tab-content">
+									<div class="text-editor-section">
+										<label>Edit Assignment Content:</label>
+										<div class="editor-toolbar">
+											<button type="button" onclick="formatEditText('bold')" title="Bold"><strong>B</strong></button>
+											<button type="button" onclick="formatEditText('italic')" title="Italic"><em>I</em></button>
+											<button type="button" onclick="formatEditText('underline')" title="Underline"><u>U</u></button>
+											<button type="button" onclick="addEditList('ul')" title="Bullet List">•</button>
+											<button type="button" onclick="addEditList('ol')" title="Numbered List">1.</button>
+										</div>
+										<div id="editTextEditor" class="text-editor" contenteditable="true">${assignment.hasText ? assignment.textContent : ''}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+						<div class="controls">
+							<button type="submit">Save Changes</button>
+							<button type="button" onclick="closeEditModal()">Cancel</button>
+						</div>
+					</form>
+				</div>
+			`;
+			
+			document.body.appendChild(modal);
+			
+			// Handle form submission
+			document.getElementById('editAssignmentForm').addEventListener('submit', function(e) {
+				e.preventDefault();
+				saveAssignmentChanges(assignmentId);
+			});
+		}
+		
+		// Close edit modal
+		function closeEditModal() {
+			const modal = document.querySelector('.edit-form-overlay');
+			if (modal) {
+				modal.remove();
+			}
+		}
+		
+		// Switch edit tabs
+		function switchEditTab(tab) {
+			document.querySelectorAll('#editAssignmentForm .tab-btn').forEach(btn => {
+				btn.classList.remove('active');
+			});
+			event.target.classList.add('active');
+			
+			document.querySelectorAll('#editAssignmentForm .tab-content').forEach(content => {
+				content.classList.remove('active');
+			});
+			
+			if (tab === 'upload') {
+				document.getElementById('editUploadTab').classList.add('active');
+			} else {
+				document.getElementById('editTextTab').classList.add('active');
+			}
+		}
+		
+		// Handle edit file upload
+		function handleEditFileUpload() {
+			const fileInput = document.getElementById('editAssignmentFile');
+			const fileInfo = document.getElementById('editFileInfo');
+			const fileName = document.getElementById('editFileName');
+			
+			if (fileInput.files.length > 0) {
+				const file = fileInput.files[0];
+				fileName.textContent = file.name;
+				fileInfo.style.display = 'flex';
+			}
+		}
+		
+		// Remove edit file
+		function removeEditFile() {
+			document.getElementById('editAssignmentFile').value = '';
+			document.getElementById('editFileInfo').style.display = 'none';
+		}
+		
+		// Format edit text
+		function formatEditText(format) {
+			document.execCommand(format, false, null);
+		}
+		
+		// Add edit list
+		function addEditList(type) {
+			document.execCommand('insertUnorderedList', false, null);
+		}
+		
+		// Save assignment changes
+		function saveAssignmentChanges(assignmentId) {
+			const dueDate = document.getElementById('editDueDate').value;
+			const fileInput = document.getElementById('editAssignmentFile');
+			const textEditor = document.getElementById('editTextEditor');
+			
+			if (!dueDate) {
+				alert('Please set a due date');
+				return;
+			}
+			
+			// Get assignments from localStorage
+			const assignments = JSON.parse(localStorage.getItem('teacher_assignments') || '[]');
+			const assignmentIndex = assignments.findIndex(a => a.id === assignmentId);
+			
+			if (assignmentIndex === -1) {
+				alert('Assignment not found!');
+				return;
+			}
+			
+			// Update assignment data
+			const assignment = assignments[assignmentIndex];
+			assignment.dueDate = dueDate;
+			
+			// Check for new file upload
+			const hasNewFile = fileInput.files.length > 0;
+			if (hasNewFile) {
+				assignment.hasFile = true;
+				assignment.fileName = fileInput.files[0].name;
+				assignment.fileSize = fileInput.files[0].size;
+			}
+			
+			// Check for text content
+			const hasText = textEditor.innerHTML.trim() !== '';
+			assignment.hasText = hasText;
+			if (hasText) {
+				assignment.textContent = textEditor.innerHTML;
+			}
+			
+			// Update content type
+			assignment.contentType = hasNewFile || assignment.hasFile ? 'PDF' : (hasText ? 'Text' : 'None');
+			
+			// Save back to localStorage
+			localStorage.setItem('teacher_assignments', JSON.stringify(assignments));
+			
+			// Update the UI
+			updateAssignmentDisplay(assignmentId, assignment);
+			
+			// Close modal
+			closeEditModal();
+			
+			alert('Assignment updated successfully!');
+		}
+		
+		// Update assignment display
+		function updateAssignmentDisplay(assignmentId, assignment) {
+			const assignmentElement = document.getElementById(assignmentId);
+			if (assignmentElement) {
+				const contentType = assignment.contentType;
+				assignmentElement.innerHTML = `
+					<div class="assignment-item">
+						<div class="assignment-info">
+							<strong>${assignment.course} - ${assignment.title}</strong> 
+							<br><small>Slot: ${assignment.slotText}</small>
+							<br><small>Type: ${assignment.type} | Content: ${contentType}</small>
+							<br>Due ${assignment.dueDate} <span style="color: #10b981;">(Updated)</span>
+						</div>
+						<div class="assignment-actions">
+							<button onclick="editAssignment('${assignment.id}')" class="btn-edit">Edit</button>
+							<button onclick="deleteAssignment('${assignment.id}')" class="btn-delete">Delete</button>
+						</div>
+					</div>
+				`;
+			}
+		}
+		
+		// Delete assignment functionality
+		function deleteAssignment(assignmentId) {
+			if (confirm('Are you sure you want to delete this assignment? This action cannot be undone.')) {
+				// Remove from localStorage
+				const assignments = JSON.parse(localStorage.getItem('teacher_assignments') || '[]');
+				const filteredAssignments = assignments.filter(a => a.id !== assignmentId);
+				localStorage.setItem('teacher_assignments', JSON.stringify(filteredAssignments));
+				
+				// Remove from UI
+				const assignmentElement = document.getElementById(assignmentId);
+				if (assignmentElement) {
+					assignmentElement.remove();
+				}
+				
+				alert('Assignment deleted successfully!');
+			}
+		}
+		
+		function viewAllAssignments() {
+			alert('View all assignments');
+			// In a real app, this would show a detailed assignments page
+		}
+		
+		// Course management functions
+		function manageCourse(courseCode) {
+			alert('Manage course: ' + courseCode);
+			// In a real app, this would open course management interface
+		}
+		
+		// Submission management functions
+		function viewSubmission(submissionId) {
+			alert('View submission: ' + submissionId);
+			// In a real app, this would open submission details
+		}
+		
+		// Update management functions
+		function clearUpdateForm() {
+			document.getElementById('updateForm').reset();
+		}
+		
+		// Logout function
+		function logout() {
+			localStorage.removeItem('vschedule_auth_token');
+			localStorage.removeItem('vschedule_username');
+			localStorage.removeItem('vschedule_usertype');
+			localStorage.removeItem('vschedule_lastlogin');
+			window.location.href = 'login.html';
+		}
+	</script>
+</body>
+</html>

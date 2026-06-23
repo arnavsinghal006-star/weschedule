@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Login - VSchedule</title>
+	<!-- Bootstrap CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" href="./assets/style.css" />
+	<style>
+		.vschedule-header {
+			background: #1e3a8a; /* Dark blue */
+			color: white;
+			text-align: center;
+			padding: 1rem 0;
+			font-size: 2.5rem;
+			font-weight: bold;
+			letter-spacing: 2px;
+			text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+		}
+		
+		.vschedule-header h1 {
+			margin: 0;
+			font-size: inherit;
+		}
+		
+		/* Login-specific styles that extend the existing design */
+		.login-container {
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+			padding: 1rem;
+		}
+		
+		.login-card {
+			background: #ffffff;
+			border: 1px solid #e5e7eb;
+			border-radius: 12px;
+			padding: 2rem;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 15px rgba(0, 0, 0, 0.1);
+			width: 100%;
+			max-width: 400px;
+		}
+		
+		.vschedule-title {
+			text-align: center;
+			margin-bottom: 1.5rem;
+			font-weight: bold;
+			color: #1e3a8a; /* Dark blue */
+			font-size: 2rem;
+		}
+		
+		.login-header {
+			text-align: center;
+			margin-bottom: 2rem;
+		}
+		
+		.login-header h1 {
+			color: var(--accent);
+			margin-bottom: 0.5rem;
+		}
+		
+		.login-header p {
+			color: #6b7280;
+			margin: 0;
+		}
+		
+		.toggle-container {
+			display: flex;
+			background: #f3f4f6;
+			border-radius: 8px;
+			padding: 0.25rem;
+			margin-bottom: 1.5rem;
+		}
+		
+		.toggle-btn {
+			flex: 1;
+			background: transparent;
+			border: none;
+			padding: 0.75rem 1rem;
+			border-radius: 6px;
+			color: #6b7280;
+			cursor: pointer;
+			transition: all 0.2s ease;
+		}
+		
+		.toggle-btn.active {
+			background: var(--accent);
+			color: var(--accent-contrast);
+		}
+		
+		.form-group {
+			margin-bottom: 1.25rem;
+		}
+		
+		.form-group label {
+			display: block;
+			margin-bottom: 0.5rem;
+			color: #374151;
+			font-weight: 500;
+		}
+		
+		.form-group input {
+			width: 100%;
+			padding: 0.75rem;
+			border: 1px solid #d1d5db;
+			border-radius: 8px;
+			font-size: 1rem;
+			transition: border-color 0.2s ease;
+		}
+		
+		.form-group input:focus {
+			outline: none;
+			border-color: var(--accent);
+			box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+		}
+		
+		.captcha-container {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			margin-bottom: 1.5rem;
+		}
+		
+		.captcha-code {
+			background: #f3f4f6;
+			border: 2px dashed #d1d5db;
+			border-radius: 8px;
+			padding: 0.75rem 1rem;
+			font-family: 'Courier New', monospace;
+			font-size: 1.1rem;
+			font-weight: bold;
+			color: var(--accent);
+			letter-spacing: 2px;
+			user-select: none;
+			min-width: 120px;
+			text-align: center;
+		}
+		
+		.captcha-input {
+			flex: 1;
+		}
+		
+		.refresh-captcha {
+			background: none;
+			border: none;
+			color: var(--accent);
+			cursor: pointer;
+			padding: 0.5rem;
+			border-radius: 4px;
+			transition: background-color 0.2s ease;
+		}
+		
+		.refresh-captcha:hover {
+			background: #eff6ff;
+		}
+		
+		.login-btn {
+			width: 100%;
+			padding: 0.875rem;
+			background: var(--accent);
+			color: var(--accent-contrast);
+			border: none;
+			border-radius: 8px;
+			font-size: 1rem;
+			font-weight: 500;
+			cursor: pointer;
+			transition: background-color 0.2s ease;
+		}
+		
+		.login-btn:hover {
+			background: var(--accent-2);
+		}
+		
+		.login-btn:disabled {
+			background: #9ca3af;
+			cursor: not-allowed;
+		}
+		
+		.error-message {
+			background: #fef2f2;
+			color: #991b1b;
+			border: 1px solid #fecaca;
+			padding: 0.75rem;
+			border-radius: 8px;
+			margin-bottom: 1rem;
+			display: none;
+		}
+		
+		.success-message {
+			background: #ecfeff;
+			color: #155e75;
+			border: 1px solid #a5f3fc;
+			padding: 0.75rem;
+			border-radius: 8px;
+			margin-bottom: 1rem;
+			display: none;
+		}
+		
+		.demo-credentials {
+			background: #eff6ff;
+			border: 1px solid #dbeafe;
+			border-radius: 8px;
+			padding: 0.75rem;
+			margin-top: 1.5rem;
+			font-size: 0.75rem;
+			line-height: 1.4;
+		}
+		
+		.demo-credentials strong {
+			color: #1e3a8a;
+		}
+		
+		.back-link {
+			text-align: center;
+			margin-top: 1.5rem;
+		}
+		
+		.back-link a {
+			color: var(--accent);
+			text-decoration: none;
+		}
+		
+		.back-link a:hover {
+			text-decoration: underline;
+		}
+		
+		@media (max-width: 480px) {
+			.login-card {
+				padding: 1.5rem;
+			}
+			
+			.captcha-container {
+				flex-direction: column;
+				align-items: stretch;
+			}
+			
+			.captcha-code {
+				min-width: auto;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="vschedule-header">
+		<h1>V SCHEDULE</h1>
+	</div>
+	
+	<div class="login-container">
+		<div class="login-card">
+			<div class="vschedule-title">VSchedule</div>
+			
+			<div class="login-header">
+				<h1>Welcome</h1>
+				<p>Sign in to access your dashboard</p>
+			</div>
+			
+			<div class="toggle-container">
+				<button class="toggle-btn active" data-type="student">Student</button>
+				<button class="toggle-btn" data-type="teacher">Teacher</button>
+			</div>
+			
+			<div class="error-message" id="errorMessage"></div>
+			<div class="success-message" id="successMessage"></div>
+			
+			<form id="loginForm">
+				<div class="form-group">
+					<label for="username" id="usernameLabel">VIT Username</label>
+					<input type="text" id="username" name="username" required placeholder="Enter your VIT username">
+				</div>
+				
+				<div class="form-group">
+					<label for="password">Password</label>
+					<input type="password" id="password" name="password" required placeholder="Enter your password">
+					<div style="text-align: right; margin-top: 0.5rem;">
+						<a href="#" style="color: var(--accent); text-decoration: none; font-size: 0.875rem;">Forgot Password?</a>
+					</div>
+				</div>
+				
+				<div class="captcha-container">
+					<div class="captcha-code" id="captchaCode">ABC123</div>
+					<button type="button" class="refresh-captcha" id="refreshCaptcha" title="Refresh Captcha">
+						↻
+					</button>
+				</div>
+				
+				<div class="form-group">
+					<label for="captchaInput">Enter Captcha</label>
+					<input type="text" id="captchaInput" name="captcha" required placeholder="Enter the code above" class="captcha-input">
+				</div>
+				
+				<button type="submit" class="login-btn" id="loginBtn">
+					Sign In
+				</button>
+			</form>
+			
+			<div class="demo-credentials">
+				<strong>Demo Credentials:</strong><br>
+				<strong>Students:</strong> student1@vit.ac.in, student2@vit.ac.in, john.doe@vit.ac.in (password: password123)<br>
+				<strong>Teachers:</strong> teacher1@university.edu, teacher2@university.edu, prof.smith@university.edu (password: password123)
+			</div>
+			
+			<div class="back-link">
+				<a href="/home">← View Public Homepage</a>
+			</div>
+		</div>
+	</div>
+
+	<!-- Bootstrap JS -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+	<script>
+		// Login system functionality
+		class LoginSystem {
+			constructor() {
+				this.currentType = 'student';
+				this.captchaCode = '';
+				this.init();
+			}
+			
+			init() {
+				this.setupEventListeners();
+				this.generateCaptcha();
+				this.updateFormLabels();
+			}
+			
+			setupEventListeners() {
+				// Toggle buttons
+				document.querySelectorAll('.toggle-btn').forEach(btn => {
+					btn.addEventListener('click', (e) => {
+						this.switchLoginType(e.target.dataset.type);
+					});
+				});
+				
+				// Form submission
+				document.getElementById('loginForm').addEventListener('submit', (e) => {
+					e.preventDefault();
+					this.handleLogin();
+				});
+				
+				// Refresh captcha
+				document.getElementById('refreshCaptcha').addEventListener('click', () => {
+					this.generateCaptcha();
+				});
+				
+				// Real-time captcha validation
+				document.getElementById('captchaInput').addEventListener('input', (e) => {
+					this.validateCaptcha(e.target.value);
+				});
+			}
+			
+			switchLoginType(type) {
+				this.currentType = type;
+				
+				// Update toggle buttons
+				document.querySelectorAll('.toggle-btn').forEach(btn => {
+					btn.classList.toggle('active', btn.dataset.type === type);
+				});
+				
+				// Update form labels and placeholders
+				this.updateFormLabels();
+				
+				// Clear form
+				this.clearForm();
+				
+				// Generate new captcha
+				this.generateCaptcha();
+			}
+			
+			updateFormLabels() {
+				const usernameLabel = document.getElementById('usernameLabel');
+				const usernameInput = document.getElementById('username');
+				
+				if (this.currentType === 'student') {
+					usernameLabel.textContent = 'VIT Username';
+					usernameInput.placeholder = 'Enter your VIT username';
+				} else {
+					usernameLabel.textContent = 'University ID';
+					usernameInput.placeholder = 'Enter your University ID';
+				}
+			}
+			
+			generateCaptcha() {
+				const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+				this.captchaCode = '';
+				
+				for (let i = 0; i < 6; i++) {
+					this.captchaCode += chars.charAt(Math.floor(Math.random() * chars.length));
+				}
+				
+				document.getElementById('captchaCode').textContent = this.captchaCode;
+				document.getElementById('captchaInput').value = '';
+			}
+			
+			validateCaptcha(input) {
+				const captchaInput = document.getElementById('captchaInput');
+				const loginBtn = document.getElementById('loginBtn');
+				
+				if (input.toUpperCase() === this.captchaCode) {
+					captchaInput.style.borderColor = '#10b981';
+					loginBtn.disabled = false;
+				} else {
+					captchaInput.style.borderColor = input.length > 0 ? '#ef4444' : '#d1d5db';
+					loginBtn.disabled = true;
+				}
+			}
+			
+			showMessage(message, type = 'error') {
+				const errorDiv = document.getElementById('errorMessage');
+				const successDiv = document.getElementById('successMessage');
+				
+				errorDiv.style.display = 'none';
+				successDiv.style.display = 'none';
+				
+				if (type === 'error') {
+					errorDiv.textContent = message;
+					errorDiv.style.display = 'block';
+				} else {
+					successDiv.textContent = message;
+					successDiv.style.display = 'block';
+				}
+			}
+			
+			clearForm() {
+				document.getElementById('loginForm').reset();
+				document.getElementById('captchaInput').style.borderColor = '#d1d5db';
+				document.getElementById('loginBtn').disabled = true;
+				this.showMessage('', 'error');
+			}
+			
+			validateForm() {
+				const username = document.getElementById('username').value.trim();
+				const password = document.getElementById('password').value.trim();
+				const captcha = document.getElementById('captchaInput').value.trim();
+				
+				if (!username) {
+					this.showMessage(`Please enter your ${this.currentType === 'student' ? 'VIT username' : 'University ID'}`);
+					return false;
+				}
+				
+				if (!password) {
+					this.showMessage('Please enter your password');
+					return false;
+				}
+				
+				if (!captcha) {
+					this.showMessage('Please enter the captcha code');
+					return false;
+				}
+				
+				if (captcha.toUpperCase() !== this.captchaCode) {
+					this.showMessage('Invalid captcha code. Please try again.');
+					this.generateCaptcha();
+					return false;
+				}
+				
+				return true;
+			}
+			
+			handleLogin() {
+				if (!this.validateForm()) {
+					return;
+				}
+				
+				const loginBtn = document.getElementById('loginBtn');
+				const originalText = loginBtn.textContent;
+				
+				// Show loading state
+				loginBtn.textContent = 'Signing In...';
+				loginBtn.disabled = true;
+				
+				// Simulate login process (replace with actual authentication)
+				setTimeout(() => {
+					const username = document.getElementById('username').value.trim();
+					const password = document.getElementById('password').value.trim();
+					
+					// Sample credentials for demo purposes
+					const studentCredentials = {
+						'student1@vit.ac.in': 'password123',
+						'student2@vit.ac.in': 'password123',
+						'john.doe@vit.ac.in': 'password123'
+					};
+					
+					const teacherCredentials = {
+						'teacher1@university.edu': 'password123',
+						'teacher2@university.edu': 'password123',
+						'prof.smith@university.edu': 'password123'
+					};
+					
+					if (this.currentType === 'student') {
+						if (studentCredentials[username] === password) {
+							this.showMessage('Login successful! Redirecting...', 'success');
+							setTimeout(() => {
+								// Set authentication token and user info
+								const token = 'student_' + Date.now();
+								localStorage.setItem('vschedule_auth_token', token);
+								localStorage.setItem('vschedule_username', username);
+								localStorage.setItem('vschedule_usertype', 'Student');
+								localStorage.setItem('vschedule_lastlogin', new Date().toLocaleString());
+								
+								// Redirect to student dashboard
+								window.location.href = 'student-dashboard.html';
+							}, 1500);
+						} else {
+							this.showMessage('Invalid credentials. Please check your username and password.');
+							loginBtn.textContent = originalText;
+							loginBtn.disabled = false;
+						}
+					} else {
+						if (teacherCredentials[username] === password) {
+							this.showMessage('Login successful! Redirecting...', 'success');
+							setTimeout(() => {
+								// Set authentication token and user info
+								const token = 'teacher_' + Date.now();
+								localStorage.setItem('vschedule_auth_token', token);
+								localStorage.setItem('vschedule_username', username);
+								localStorage.setItem('vschedule_usertype', 'Teacher');
+								localStorage.setItem('vschedule_lastlogin', new Date().toLocaleString());
+								
+								// Redirect to teacher dashboard
+								window.location.href = 'teacher-dashboard.html';
+							}, 1500);
+						} else {
+							this.showMessage('Invalid credentials. Please check your University ID and password.');
+							loginBtn.textContent = originalText;
+							loginBtn.disabled = false;
+						}
+					}
+				}, 1000);
+			}
+		}
+		
+		// Initialize the login system
+		document.addEventListener('DOMContentLoaded', () => {
+			new LoginSystem();
+		});
+	</script>
+</body>
+</html>

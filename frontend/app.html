@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>VSchedule</title>
+	<link rel="stylesheet" href="./assets/style.css" />
+	<style>
+		/* App-specific styles */
+		#app-container {
+			min-height: 100vh;
+		}
+		
+		.loading {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 100vh;
+			background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+		}
+		
+		.loading-spinner {
+			width: 40px;
+			height: 40px;
+			border: 4px solid #e5e7eb;
+			border-top: 4px solid var(--accent);
+			border-radius: 50%;
+			animation: spin 1s linear infinite;
+		}
+		
+		@keyframes spin {
+			0% { transform: rotate(0deg); }
+			100% { transform: rotate(360deg); }
+		}
+	</style>
+</head>
+<body>
+	<div id="app-container">
+		<div class="loading">
+			<div class="loading-spinner"></div>
+		</div>
+	</div>
+
+	<script>
+		// Main application router
+		class AppRouter {
+			constructor() {
+				this.routes = {
+					'/': 'login.html',
+					'/login': 'login.html',
+					'/student-dashboard': 'student-dashboard.html',
+					'/teacher-dashboard': 'teacher-dashboard.html',
+					'/home': 'index.html'
+				};
+				
+				this.protectedRoutes = ['/student-dashboard', '/teacher-dashboard'];
+				this.init();
+			}
+			
+			init() {
+				// Handle browser back/forward buttons
+				window.addEventListener('popstate', (e) => {
+					this.handleRoute();
+				});
+				
+				// Handle initial route
+				this.handleRoute();
+			}
+			
+			handleRoute() {
+				const path = window.location.pathname;
+				const targetFile = this.routes[path];
+				
+				if (!targetFile) {
+					// Route not found, redirect to login
+					this.navigateTo('/login');
+					return;
+				}
+				
+				// Check if route is protected
+				if (this.protectedRoutes.includes(path)) {
+					if (!this.isAuthenticated()) {
+						this.navigateTo('/login');
+						return;
+					}
+					
+					// Check if user has permission for this route
+					const userType = this.getUserType();
+					if (path === '/student-dashboard' && userType !== 'Student') {
+						this.navigateTo('/login');
+						return;
+					}
+					if (path === '/teacher-dashboard' && userType !== 'Teacher') {
+						this.navigateTo('/login');
+						return;
+					}
+				}
+				
+				this.loadPage(targetFile);
+			}
+			
+			loadPage(filePath) {
+				fetch(filePath)
+					.then(response => {
+						if (!response.ok) {
+							throw new Error('Page not found');
+						}
+						return response.text();
+					})
+					.then(html => {
+						// Extract the body content
+						const parser = new DOMParser();
+						const doc = parser.parseFromString(html, 'text/html');
+						const bodyContent = doc.body.innerHTML;
+						
+						// Update the app container
+						document.getElementById('app-container').innerHTML = bodyContent;
+						
+						// Execute any scripts from the loaded page
+						const scripts = doc.querySelectorAll('script');
+						scripts.forEach(script => {
+							if (script.src) {
+								// External script
+								const newScript = document.createElement('script');
+								newScript.src = script.src;
+								document.head.appendChild(newScript);
+							} else {
+								// Inline script
+								eval(script.textContent);
+							}
+						});
+						
+						// Update page title
+						const title = doc.querySelector('title');
+						if (title) {
+							document.title = title.textContent;
+						}
+					})
+					.catch(error => {
+						console.error('Error loading page:', error);
+						this.navigateTo('/login');
+					});
+			}
+			
+			navigateTo(path) {
+				window.history.pushState({}, '', path);
+				this.handleRoute();
+			}
+			
+			isAuthenticated() {
+				const token = localStorage.getItem('vschedule_auth_token');
+				const username = localStorage.getItem('vschedule_username');
+				return token && username;
+			}
+			
+			getUserType() {
+				return localStorage.getItem('vschedule_usertype') || '';
+			}
+			
+			setAuthToken(token, username, userType) {
+				localStorage.setItem('vschedule_auth_token', token);
+				localStorage.setItem('vschedule_username', username);
+				localStorage.setItem('vschedule_usertype', userType);
+			}
+			
+			clearAuth() {
+				localStorage.removeItem('vschedule_auth_token');
+				localStorage.removeItem('vschedule_username');
+				localStorage.removeItem('vschedule_usertype');
+				localStorage.removeItem('vschedule_lastlogin');
+			}
+		}
+		
+		// Global router instance
+		window.appRouter = new AppRouter();
+		
+		// Global navigation function
+		window.navigateTo = (path) => {
+			window.appRouter.navigateTo(path);
+		};
+		
+		// Global logout function
+		window.logout = () => {
+			window.appRouter.clearAuth();
+			window.appRouter.navigateTo('/login');
+		};
+	</script>
+</body>
+</html>
+
+
+
+
+
+

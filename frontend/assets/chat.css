@@ -1,0 +1,43 @@
+:root { --accent: #1e3a8a; --bubble-user: #1e40af; --bubble-assistant: #0ea5e9; }
+
+/* Layout helpers */
+.min-vh-100-minus-nav { min-height: calc(100vh - 56px); }
+
+/* Chat card */
+.chat-card { width: 100%; max-width: 760px; border-radius: 1rem; overflow: hidden; }
+.chat-card.card { border: 1px solid rgba(0,0,0,0.06); }
+
+/* Animations */
+.fade-in { animation: fadeIn 200ms ease-in; }
+.chat-slide-in { animation: slideIn 300ms ease-out; }
+.chat-send:hover { filter: brightness(1.05); }
+
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes slideIn { from { transform: translateY(8px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+
+/* Chat bubbles */
+.chat-bubble { padding: .6rem .8rem; border-radius: 1rem; color: #fff; max-width: 80%; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.chat-bubble-user { background: var(--bubble-user); border-top-right-radius: .25rem; }
+.chat-bubble-assistant { background: var(--bubble-assistant); border-top-left-radius: .25rem; }
+
+/* Input group as modern prompt */
+.chat-input-group .form-control.chat-input { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+.chat-input-group .btn.chat-send { border-top-right-radius: 999px; border-bottom-right-radius: 999px; padding-left: 1rem; padding-right: 1rem; }
+.chat-input-group .form-control:focus { box-shadow: 0 0 0 .25rem rgba(30,58,138,.15); border-color: #1e3a8a; }
+
+/* Mobile tweaks */
+@media (max-width: 576px) {
+	.chat-card { max-width: 100%; border-radius: .75rem; }
+	.chat-bubble { max-width: 90%; }
+}
+
+
+
+
+
+
+
+
+
+
+

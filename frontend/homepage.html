@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>VSchedule - Public Homepage</title>
+	<link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+	<header class="navbar">
+		<div class="container nav-inner">
+			<div class="brand">VSchedule</div>
+			<nav class="nav-links">
+				<a href="index.html">Login</a>
+				<a href="#">Help</a>
+			</nav>
+		</div>
+	</header>
+
+	<div class="app-shell">
+		<aside class="sidebar">
+			<ul class="menu">
+				<li><button class="menu-item active" data-section="class-timetable">Class Timetable</button></li>
+				<li><button class="menu-item" data-section="exam-schedule">Exam Schedule</button></li>
+				<li><button class="menu-item" data-section="assignments">Assignments</button></li>
+				<li><button class="menu-item" data-section="notifications">Notifications</button></li>
+			</ul>
+		</aside>
+
+		<main class="content">
+			<div class="container">
+				<section id="class-timetable" class="section visible">
+					<h2>Class Timetable</h2>
+					<p>Your weekly class schedule at a glance.</p>
+					<table class="table">
+						<thead><tr><th>Day</th><th>Time</th><th>Course</th><th>Room</th></tr></thead>
+						<tbody>
+							<tr><td>Mon</td><td>09:00 - 10:30</td><td>Math 101</td><td>Room A</td></tr>
+							<tr><td>Wed</td><td>11:00 - 12:30</td><td>Physics 201</td><td>Room B</td></tr>
+						</tbody>
+					</table>
+				</section>
+
+				<section id="exam-schedule" class="section">
+					<h2>Exam Schedule</h2>
+					<p>Upcoming exam dates and details.</p>
+					<table class="table">
+						<thead><tr><th>Course</th><th>Date</th><th>Time</th><th>Location</th></tr></thead>
+						<tbody>
+							<tr><td>Math 101</td><td>2025-09-15</td><td>10:00</td><td>Room A</td></tr>
+							<tr><td>Physics 201</td><td>2025-09-20</td><td>13:00</td><td>Room B</td></tr>
+						</tbody>
+					</table>
+				</section>
+
+				<section id="assignments" class="section">
+					<h2>Assignments</h2>
+					<p>Track your assignments and due dates.</p>
+					<ul class="list">
+						<li><strong>Essay Draft</strong> – Due 2025-09-10</li>
+						<li><strong>Lab Report</strong> – Due 2025-09-18</li>
+					</ul>
+				</section>
+
+				<section id="notifications" class="section">
+					<h2>Notifications</h2>
+					<p>Recent alerts and messages.</p>
+					<div class="alert success">Orientation week schedule posted.</div>
+					<div class="alert error">Library maintenance on Friday.</div>
+				</section>
+			</div>
+		</main>
+	</div>
+
+	<footer class="container footer">
+		<p>White & dark blue theme • Vanilla JS</p>
+	</footer>
+
+	<script>
+		// Simple section routing
+		const buttons = Array.from(document.querySelectorAll('.menu-item'));
+		const sections = Array.from(document.querySelectorAll('.section'));
+		buttons.forEach(btn => {
+			btn.addEventListener('click', () => {
+				buttons.forEach(b => b.classList.remove('active'));
+				btn.classList.add('active');
+				const id = btn.getAttribute('data-section');
+				sections.forEach(sec => sec.classList.toggle('visible', sec.id === id));
+			});
+		});
+	</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
